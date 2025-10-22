@@ -126,7 +126,5 @@ class SlackEventAdapterException(Exception):
     """
 
     def __init__(self, msg=None):
-        if msg is None:
-            # default error message
-            msg = "An error occurred in the SlackEventsApiAdapter library"
+        """TODO: Implement this function"""
         super(SlackEventAdapterException, self).__init__(msg)
