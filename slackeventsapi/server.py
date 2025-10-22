@@ -73,10 +73,10 @@ class SlackServer(Flask):
             result = 0
             if isinstance(request_hash, bytes) and isinstance(signature, bytes):
                 for x, y in zip(request_hash, signature):
-                    result |= x ^ y
+                    result |= ord(x) ^ ord(y)
             else:
                 for x, y in zip(request_hash, signature):
-                    result |= ord(x) ^ ord(y)
+                    result |= x ^ y
             return result == 0
 
     def bind_route(self, server):
