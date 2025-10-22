@@ -12,22 +12,6 @@ from .version import __version__
 
 
 class SlackServer(Flask):
-    def __init__(self, signing_secret, endpoint, emitter, server):
-        self.signing_secret = signing_secret
-        self.emitter = emitter
-        self.endpoint = endpoint
-        self.package_info = self.get_package_info()
-
-        # If a server is passed in, bind the event handler routes to it,
-        # otherwise create a new Flask instance.
-        if server:
-            if isinstance(server, (Flask, Blueprint, LocalProxy)):
-                self.bind_route(server)
-            else:
-                raise TypeError("Server must be an instance of Flask, Blueprint, or LocalProxy")
-        else:
-            Flask.__init__(self, __name__)
-            self.bind_route(self)
 
     def get_package_info(self):
         client_name = __name__.split('.')[0]
@@ -46,6 +30,22 @@ class SlackServer(Flask):
             ua_string.append(val)
 
         return " ".join(ua_string)
+    def __init__(self, signing_secret, endpoint, emitter, server):
+        self.signing_secret = signing_secret
+        self.emitter = emitter
+        self.endpoint = endpoint
+        self.package_info = self.get_package_info()
+
+        # If a server is passed in, bind the event handler routes to it,
+        # otherwise create a new Flask instance.
+        if server:
+            if isinstance(server, (Flask, Blueprint, LocalProxy)):
+                self.bind_route(server)
+            else:
+                raise TypeError("Server must be an instance of Flask, Blueprint, or LocalProxy")
+        else:
+            Flask.__init__(self, __name__)
+            self.bind_route(self)
 
     def verify_signature(self, timestamp, signature):
         # Verify the request signature of the request sent from Slack
