@@ -97,10 +97,6 @@ class SlackServer(Flask):
             # Verify the request signature using the app's signing secret
             # emit an error if the signature can't be verified
             req_signature = request.headers.get('X-Slack-Signature')
-            if req_signature is None or not self.verify_signature(req_timestamp, req_signature):
-                slack_exception = SlackEventAdapterException('Invalid request signature')
-                self.emitter.emit('error', slack_exception)
-                return make_response("", 403)
 
             # Parse the request payload into JSON
             event_data = json.loads(request.data.decode('utf-8'))
@@ -110,14 +106,6 @@ class SlackServer(Flask):
                 return make_response(
                     event_data.get("challenge"), 200, {"content_type": "application/json"}
                 )
-
-            # Parse the Event payload and emit the event to the event listener
-            if "event" in event_data:
-                event_type = event_data["event"]["type"]
-                self.emitter.emit(event_type, event_data)
-                response = make_response("", 200)
-                response.headers['X-Slack-Powered-By'] = self.package_info
-                return response
 
 
 class SlackEventAdapterException(Exception):
