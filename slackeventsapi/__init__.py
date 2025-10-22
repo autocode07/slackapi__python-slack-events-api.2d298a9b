@@ -20,4 +20,7 @@ class SlackEventAdapter(BaseEventEmitter):
         :param debug: Set to `True` to enable debug level logging
         :param kwargs: Additional arguments you'd like to pass to Flask
         """
-        self.server.run(host=host, port=port, debug=debug, **kwargs)
+        if port is None:
+            port = 8080
+    
+        self.server.start(host=host, port=port, debug=debug, **kwargs)
