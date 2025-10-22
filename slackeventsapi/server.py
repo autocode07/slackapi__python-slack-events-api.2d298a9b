@@ -11,7 +11,7 @@ from werkzeug.local import LocalProxy
 from .version import __version__
 
 
-class SlackServer(Flask):
+class SlackServer():
     def __init__(self, signing_secret, endpoint, emitter, server):
         self.signing_secret = signing_secret
         self.emitter = emitter
