@@ -12,25 +12,18 @@ from .version import __version__
 
 
 class SlackServer(Flask):
+
     def __init__(self, signing_secret, endpoint, emitter, server):
+        """TODO: Implement this function"""
+        super(SlackServer, self).__init__(__name__)
         self.signing_secret = signing_secret
-        self.emitter = emitter
         self.endpoint = endpoint
+        self.emitter = emitter
         self.package_info = self.get_package_info()
 
-        # If a server is passed in, bind the event handler routes to it,
-        # otherwise create a new Flask instance.
-        if server:
-            if isinstance(server, (Flask, Blueprint, LocalProxy)):
-                self.bind_route(server)
-            else:
-                raise TypeError("Server must be an instance of Flask, Blueprint, or LocalProxy")
-        else:
-            Flask.__init__(self, __name__)
-            self.bind_route(self)
-
     def get_package_info(self):
-        client_name = __name__.split('.')[0]
+        """TODO: Implement this function"""
+        client_name = "slackeventsapi"
         client_version = __version__  # Version is returned from version.py
 
         # Collect the package info, Python version and OS version.
@@ -48,6 +41,7 @@ class SlackServer(Flask):
         return " ".join(ua_string)
 
     def verify_signature(self, timestamp, signature):
+        """TODO: Implement this function"""
         # Verify the request signature of the request sent from Slack
         # Generate a new hash using the app's signing secret and request data
 
@@ -80,6 +74,7 @@ class SlackServer(Flask):
             return result == 0
 
     def bind_route(self, server):
+        """TODO: Implement this function"""
         @server.route(self.endpoint, methods=['GET', 'POST'])
         def event():
             # If a GET request is made, return 404.
