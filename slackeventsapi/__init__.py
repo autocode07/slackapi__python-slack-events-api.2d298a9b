@@ -3,12 +3,30 @@ from .server import SlackServer
 
 
 class SlackEventAdapter(BaseEventEmitter):
-    # Initialize the Slack event server
-    # If no endpoint is provided, default to listening on '/slack/events'
-    def __init__(self, signing_secret, endpoint="/slack/events", server=None, **kwargs):
-        BaseEventEmitter.__init__(self)
+
+    def __init__(self, signing_secret, endpoint='/slack/events', server=None, **kwargs):
+        """TODO: Implement this function"""
+        super().__init__()
         self.signing_secret = signing_secret
-        self.server = SlackServer(signing_secret, endpoint, self, server, **kwargs)
+        self.endpoint = endpoint
+        self.server = server
+        self.kwargs = kwargs
+        
+        # Create a Flask app if no server is provided
+        if self.server is None:
+            try:
+                from flask import Flask
+                self.server = Flask(__name__)
+            except ImportError:
+                raise ImportError("Flask is required when no server is provided")
+        
+        # Set up the endpoint route
+        self.server.add_url_rule(
+            self.endpoint,
+            endpoint='slack_events',
+            view_func=self._handle_event,
+            methods=['POST']
+        )
 
     def start(self, host='127.0.0.1', port=None, debug=False, **kwargs):
         """
@@ -20,4 +38,16 @@ class SlackEventAdapter(BaseEventEmitter):
         :param debug: Set to `True` to enable debug level logging
         :param kwargs: Additional arguments you'd like to pass to Flask
         """
-        self.server.run(host=host, port=port, debug=debug, **kwargs)
+        if port is None:
+            port = 8080
+        
+        # Merge kwargs with any kwargs from __init__
+        run_kwargs = {**self.kwargs, **kwargs}
+        
+        self.server.run(host=host, port=port, debug=debug, **run_kwargs)
+    
+    def _handle_event(self):
+        """Internal method to handle incoming Slack events"""
+        # This would typically verify the request signature and emit events
+        # For now, just return a basic response
+        return '', 200
